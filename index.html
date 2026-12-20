@@ -107,9 +107,9 @@
   <div class="wrap">
     <!-- 店舗切替タブ（東宝 → 歌舞伎 → ZENT新大久保） -->
     <div class="switcher">
-      <button id="btn-maruhan" onclick="loadStore('maruhan-shinjuku-toho')">マルハン<br>新宿東宝</button>
-      <button id="btn-espace" onclick="loadStore('espace-kabukicho')">エスパス<br>新宿歌舞伎</button>
-      <button id="btn-zent" onclick="loadStore('zent-shinokubo')">ZENT<br>新大久保</button>
+      <button id="btn-maruhan" onclick="loadStore('maruhan-toho')">マルハン<br>新宿東宝</button>
+      <button id="btn-espace" onclick="loadStore('espace-kabuki')">エスパス<br>新宿歌舞伎</button>
+      <button id="btn-zent" onclick="loadStore('zent-shonokubo')">ZENT<br>新大久保</button>
     </div>
     <div class="meta" id="updated-at">更新日時: -</div>
     <div id="app"></div>
@@ -120,9 +120,9 @@
     let machineTab = 'triggered';
 
     async function loadStore(storeId) {
-      document.getElementById('btn-maruhan').classList.toggle('active', storeId === 'maruhan-shinjuku-toho');
-      document.getElementById('btn-espace').classList.toggle('active', storeId === 'espace-kabukicho');
-      document.getElementById('btn-zent').classList.toggle('active', storeId === 'zent-shinokubo');
+      document.getElementById('btn-maruhan').classList.toggle('active', storeId === 'maruhan-toho');
+      document.getElementById('btn-espace').classList.toggle('active', storeId === 'espace-kabuki');
+      document.getElementById('btn-zent').classList.toggle('active', storeId === 'zent-shonokubo');
 
       const res = await fetch(`./tenpo-page/${storeId}.json`, { cache: 'no-store' });
       currentData = await res.json();
@@ -199,7 +199,7 @@
     }
 
     const params = new URLSearchParams(location.search);
-    const initialStore = params.get('store') || 'maruhan-shinjuku-toho';
+    const initialStore = params.get('store') || 'maruhan-toho';
     loadStore(initialStore);
   </script>
 </body>
