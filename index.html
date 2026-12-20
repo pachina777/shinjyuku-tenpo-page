@@ -25,7 +25,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
     }
     .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
-    /* 3店舗のタブ */
     .switcher {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -107,9 +106,9 @@
   <div class="wrap">
     <!-- 店舗切替タブ（東宝 → 歌舞伎 → ZENT新大久保） -->
     <div class="switcher">
-      <button id="btn-maruhan" onclick="loadStore('maruhan-toho')">マルハン<br>新宿東宝</button>
-      <button id="btn-espace" onclick="loadStore('espace-kabuki')">エスパス<br>新宿歌舞伎</button>
-      <button id="btn-zent" onclick="loadStore('zent-shinokubo')">ZENT<br>新大久保</button>
+      <button id="btn-maruhan" onclick="loadTenpo('maruhan-toho')">マルハン<br>新宿東宝</button>
+      <button id="btn-espace" onclick="loadTenpo('espace-kabuki')">エスパス<br>新宿歌舞伎</button>
+      <button id="btn-zent" onclick="loadTenpo('zent-shinokubokubo')">ZENT<br>新大久保</button>
     </div>
     <div class="meta" id="updated-at">更新日時: -</div>
     <div id="app"></div>
@@ -119,22 +118,35 @@
     let currentData = null;
     let machineTab = 'triggered';
 
-    async function loadStore(storeId) {
-      document.getElementById('btn-maruhan').classList.toggle('active', storeId === 'maruhan-toho');
-      document.getElementById('btn-espace').classList.toggle('active', storeId === 'espace-kabuki');
-      document.getElementById('btn-zent').classList.toggle('active', storeId === 'zent-shinokubo');
+    async function loadTenpo(tenpoId) {
+      document.getElementById('btn-maruhan').classList.toggle('active', tenpoId === 'maruhan-toho');
+      document.getElementById('btn-espace').classList.toggle('active', tenpoId === 'espace-kabuki');
+      document.getElementById('btn-zent').classList.toggle('active', tenpoId === 'zent-shinokubokubo');
 
-      const res = await fetch(`./tenpo-page/${storeId}.json`, { cache: 'no-store' });
-      currentData = await res.json();
-      document.getElementById('updated-at').textContent = `更新日時: ${currentData.updatedAt}`;
-      render();
+      const url = `./tenpo-page/${tenpoId}.json`;
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        currentData = await res.json();
+        document.getElementById('updated-at').textContent = `更新日時: ${currentData.updatedAt ?? '-'}`;
+        render();
+      } catch (err) {
+        document.getElementById('updated-at').textContent = '更新日時: エラー';
+        document.getElementById('app').innerHTML = `
+          <div class="card empty-box">
+            <strong style="color:var(--text);font-size:16px;">読み込みエラー</strong>
+            <p style="margin-top:8px;font-size:14px;">${url}（${err.message}）</p>
+          </div>
+        `;
+      }
     }
 
     function render() {
       const d = currentData;
       const app = document.getElementById('app');
 
-      // ZENT新大久保など、まだ中身がない店舗の場合
       if (!d.isReady) {
         app.innerHTML = `
           <div class="card empty-box">
@@ -199,8 +211,8 @@
     }
 
     const params = new URLSearchParams(location.search);
-    const initialStore = params.get('store') || 'maruhan-toho';
-    loadStore(initialStore);
+    const initialTenpo = params.get('tenpo') || 'maruhan-toho';
+    loadTenpo(initialTenpo);
   </script>
 </body>
 </html>
