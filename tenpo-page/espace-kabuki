@@ -1,0 +1,38 @@
+{
+  "storeId": "espace-kabukicho",
+  "storeName": "エスパス新宿歌舞伎町店",
+  "updatedAt": "2026-12-20 09:30",
+  "prediction": {
+    "dateLabel": "12月20日（日）",
+    "honmei": ["L革命機ヴァルヴレイヴ", "スマスロ北斗の拳"],
+    "taiko": ["からくりサーカス", "モンキーターンV"],
+    "other": ["マイジャグラーV", "戦国乙女4"]
+  },
+  "recentResults": [
+    { "date": "12/19", "dow": "土", "tag": "全台系", "machine": "マイジャグラーV", "note": "末尾3も反応" },
+    { "date": "12/18", "dow": "金", "tag": "並び", "machine": "カバネリ", "note": "3台並び×2" }
+  ],
+  "monthlyMachines": {
+    "monthLabel": "2026年12月",
+    "triggered": [
+      { "name": "L革命機ヴァルヴレイヴ", "dates": ["12/03", "12/12"] },
+      { "name": "スマスロ北斗の拳", "dates": ["12/05", "12/17"] }
+    ],
+    "untriggered": [
+      "戦国乙女4",
+      "炎炎ノ消防隊",
+      "ゴッドイーター リザレクション"
+    ]
+  },
+  "lastYearSummary": {
+    "title": "2025年12月の実績データ",
+    "highlights": [
+      "特定日・末尾系が強い傾向",
+      "主力スマスロは月内複数回の仕掛けあり"
+    ]
+  },
+  "relatedArticles": [
+    { "title": "【新宿】日付仕掛けまとめ", "url": "/date-gimmick-shinjuku/" },
+    { "title": "まつわるカレンダー", "url": "/matsuwaru-calendar/" }
+  ]
+}
