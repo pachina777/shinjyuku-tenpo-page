@@ -124,7 +124,7 @@
       document.getElementById('btn-espace').classList.toggle('active', storeId === 'espace-kabukicho');
       document.getElementById('btn-zent').classList.toggle('active', storeId === 'zent-shinokubo');
 
-      const res = await fetch(`../store-data/${storeId}.json`, { cache: 'no-store' });
+      const res = await fetch(`./tenpo-page/${storeId}.json`, { cache: 'no-store' });
       currentData = await res.json();
       document.getElementById('updated-at').textContent = `更新日時: ${currentData.updatedAt}`;
       render();
