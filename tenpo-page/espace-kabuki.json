@@ -5,7 +5,7 @@
   "isReady": true,
   "prediction": {
     "dateLabel": "12月20日（日）",
-    "honmei": ["L革命機ヴァルヴレイヴ", "スマスロ北斗の拳"],
+    "honmei": ["マギレコ", "スマスロ北斗の拳"],
     "taiko": ["からくりサーカス", "モンキーターンV"],
     "other": ["マイジャグラーV", "戦国乙女4"]
   },
@@ -16,7 +16,7 @@
   "monthlyMachines": {
     "monthLabel": "2026年12月",
     "triggered": [
-      { "name": "L革命機ヴァルヴレイヴ", "dates": ["12/03", "12/12"] },
+      { "name": "マギレコ", "dates": ["12/03", "12/12"] },
       { "name": "スマスロ北斗の拳", "dates": ["12/05", "12/17"] }
     ],
     "untriggered": [
