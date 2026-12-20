@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>店舗データ分析</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --navy: #0f172a;
+      --coral: #e11d48;
+      --coral-bg: #fff1f2;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+    /* 3店舗のタブ */
+    .switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .switcher button {
+      border: 0;
+      background: transparent;
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .switcher button.active { background: var(--navy); color: #fff; }
+    .meta { font-size: 12px; color: var(--muted); text-align: right; margin-bottom: 14px; }
+    .section-title { font-size: 14px; font-weight: 700; margin: 18px 0 8px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .pred-head {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--coral); color: #fff; padding: 10px 14px;
+      border-radius: 10px; font-weight: 700; margin-bottom: 12px;
+    }
+    .tier { margin-bottom: 10px; }
+    .tier:last-child { margin-bottom: 0; }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; margin-right: 6px;
+    }
+    .badge-honmei { background: var(--coral-bg); color: var(--coral); }
+    .badge-taiko { background: var(--blue-bg); color: var(--blue); }
+    .badge-other { background: #f1f5f9; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 13px; background: #fff;
+    }
+    .row {
+      display: grid; grid-template-columns: 76px 70px 1fr; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; align-items: center;
+    }
+    .row:last-child { border-bottom: 0; }
+    .tag {
+      text-align: center; font-size: 11px; font-weight: 700;
+      padding: 3px 6px; border-radius: 6px; background: var(--coral-bg); color: var(--coral);
+    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .tabs button {
+      padding: 9px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; font-weight: 700; cursor: pointer;
+    }
+    .tabs button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    details.card summary { cursor: pointer; font-weight: 700; list-style: none; }
+    .links { display: grid; gap: 8px; }
+    .link-card {
+      display: flex; justify-content: space-between; align-items: center;
+      text-decoration: none; color: var(--text); background: #fff;
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600;
+    }
+    .empty-box {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 店舗切替タブ（東宝 → 歌舞伎 → ZENT新大久保） -->
+    <div class="switcher">
+      <button id="btn-maruhan" onclick="loadStore('maruhan-shinjuku-toho')">マルハン<br>新宿東宝</button>
+      <button id="btn-espace" onclick="loadStore('espace-kabukicho')">エスパス<br>新宿歌舞伎</button>
+      <button id="btn-zent" onclick="loadStore('zent-shinokubo')">ZENT<br>新大久保</button>
+    </div>
+    <div class="meta" id="updated-at">更新日時: -</div>
+    <div id="app"></div>
+  </div>
+
+  <script>
+    let currentData = null;
+    let machineTab = 'triggered';
+
+    async function loadStore(storeId) {
+      document.getElementById('btn-maruhan').classList.toggle('active', storeId === 'maruhan-shinjuku-toho');
+      document.getElementById('btn-espace').classList.toggle('active', storeId === 'espace-kabukicho');
+      document.getElementById('btn-zent').classList.toggle('active', storeId === 'zent-shinokubo');
+
+      const res = await fetch(`../store-data/${storeId}.json`, { cache: 'no-store' });
+      currentData = await res.json();
+      document.getElementById('updated-at').textContent = `更新日時: ${currentData.updatedAt}`;
+      render();
+    }
+
+    function render() {
+      const d = currentData;
+      const app = document.getElementById('app');
+
+      // ZENT新大久保など、まだ中身がない店舗の場合
+      if (!d.isReady) {
+        app.innerHTML = `
+          <div class="card empty-box">
+            <strong style="color:var(--text);font-size:16px;">${d.storeName}</strong>
+            <p style="margin-top:8px;font-size:14px;">現在データ準備中です。公開までお待ちください。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const tList = machineTab === 'triggered'
+        ? d.monthlyMachines.triggered.map(m => `<span class="chip">${m.name} (${m.dates.join(', ')})</span>`).join('')
+        : d.monthlyMachines.untriggered.map(name => `<span class="chip">${name}</span>`).join('');
+
+      app.innerHTML = `
+        <div class="section-title">① 本日の予想</div>
+        <div class="card">
+          <div class="pred-head"><span>本日の予想</span><span>${d.prediction.dateLabel}</span></div>
+          <div class="tier"><span class="badge badge-honmei">本命</span><div class="chips">${d.prediction.honmei.map(x => `<span class="chip">${x}</span>`).join('')}</div></div>
+          <div class="tier"><span class="badge badge-taiko">対抗</span><div class="chips">${d.prediction.taiko.map(x => `<span class="chip">${x}</span>`).join('')}</div></div>
+          <div class="tier"><span class="badge badge-other">その他</span><div class="chips">${d.prediction.other.map(x => `<span class="chip">${x}</span>`).join('')}</div></div>
+        </div>
+
+        <div class="section-title">② これまでの結果（直近7日目安）</div>
+        <div class="card">
+          ${d.recentResults.slice(0, 7).map(r => `
+            <div class="row">
+              <strong>${r.date} (${r.dow})</strong>
+              <span class="tag">${r.tag}</span>
+              <div><strong>${r.machine}</strong> <span style="color:var(--muted)">${r.note || ''}</span></div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="section-title">③ 今月の仕掛け状況（${d.monthlyMachines.monthLabel}）</div>
+        <div class="card">
+          <div class="tabs">
+            <button class="${machineTab === 'triggered' ? 'active' : ''}" onclick="switchTab('triggered')">仕掛け済 (${d.monthlyMachines.triggered.length})</button>
+            <button class="${machineTab === 'untriggered' ? 'active' : ''}" onclick="switchTab('untriggered')">未仕掛け (${d.monthlyMachines.untriggered.length})</button>
+          </div>
+          <div class="chips">${tList}</div>
+        </div>
+
+        <div class="section-title">④ 昨年の結果</div>
+        <details class="card">
+          <summary>${d.lastYearSummary.title}</summary>
+          <ul style="margin:10px 0 0;padding-left:18px;font-size:14px;">
+            ${d.lastYearSummary.highlights.map(h => `<li>${h}</li>`).join('')}
+          </ul>
+        </details>
+
+        <div class="section-title">⑤ 日付仕掛け記事への誘導</div>
+        <div class="links">
+          ${d.relatedArticles.map(a => `<a class="link-card" href="${a.url}"><span>${a.title}</span><span>→</span></a>`).join('')}
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      machineTab = tab;
+      render();
+    }
+
+    const params = new URLSearchParams(location.search);
+    const initialStore = params.get('store') || 'maruhan-shinjuku-toho';
+    loadStore(initialStore);
+  </script>
+</body>
+</html>
