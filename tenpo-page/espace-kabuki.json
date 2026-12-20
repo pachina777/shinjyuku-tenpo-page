@@ -2,6 +2,7 @@
   "storeId": "espace-kabuki",
   "storeName": "エスパス新宿歌舞伎町店",
   "updatedAt": "2026-12-20 09:30",
+  "isReady": true,
   "prediction": {
     "dateLabel": "12月20日（日）",
     "honmei": ["L革命機ヴァルヴレイヴ", "スマスロ北斗の拳"],
@@ -20,15 +21,13 @@
     ],
     "untriggered": [
       "戦国乙女4",
-      "炎炎ノ消防隊",
-      "ゴッドイーター リザレクション"
+      "炎炎ノ消防隊"
     ]
   },
   "lastYearSummary": {
     "title": "2025年12月の実績データ",
     "highlights": [
-      "特定日・末尾系が強い傾向",
-      "主力スマスロは月内複数回の仕掛けあり"
+      "ここに昨年の傾向や結果を箇条書きで入れる"
     ]
   },
   "relatedArticles": [
