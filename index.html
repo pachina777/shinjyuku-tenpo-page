@@ -109,7 +109,7 @@
     <div class="switcher">
       <button id="btn-maruhan" onclick="loadStore('maruhan-toho')">マルハン<br>新宿東宝</button>
       <button id="btn-espace" onclick="loadStore('espace-kabuki')">エスパス<br>新宿歌舞伎</button>
-      <button id="btn-zent" onclick="loadStore('zent-shonokubo')">ZENT<br>新大久保</button>
+      <button id="btn-zent" onclick="loadStore('zent-shinokubo')">ZENT<br>新大久保</button>
     </div>
     <div class="meta" id="updated-at">更新日時: -</div>
     <div id="app"></div>
@@ -122,7 +122,7 @@
     async function loadStore(storeId) {
       document.getElementById('btn-maruhan').classList.toggle('active', storeId === 'maruhan-toho');
       document.getElementById('btn-espace').classList.toggle('active', storeId === 'espace-kabuki');
-      document.getElementById('btn-zent').classList.toggle('active', storeId === 'zent-shonokubo');
+      document.getElementById('btn-zent').classList.toggle('active', storeId === 'zent-shinokubo');
 
       const res = await fetch(`./tenpo-page/${storeId}.json`, { cache: 'no-store' });
       currentData = await res.json();
